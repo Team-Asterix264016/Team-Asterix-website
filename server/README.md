@@ -50,6 +50,7 @@ npm test  # From the project root
 | `/api/attendance` | Session window enforcement, dynamic QR check-ins, joint combo QR, and SSE live feed |
 | `/api/quiz` | Live exam runner, answer validation, re-quiz permissions, and leaderboard data |
 | `/api/blog` | Community blog articles, author management, markdown rendering, and post drafts |
+| `/api/blog/agent` | Blog posting for remote AI agents with an API key (`BLOG_AGENT_KEYS`); reference in `public/blog-agent-api.md` |
 | `/api/blog-engagement` | Reader comments, claps/reactions, interactive polls, and reading analytics |
 | `/api/upload` | Multipart media uploads to ImageKit CDN / local server storage |
 | `/api/subscribers` | Alliance newsletter subscriptions with tokenized unsubscribe handling |

@@ -42,6 +42,8 @@ const blogPostSchema = new mongoose.Schema(
         status: { type: String, enum: ['draft', 'published', 'scheduled'], default: 'draft' },
         scheduledFor: { type: Date, default: null },
         publishedAt: { type: Date, default: null },
+        // Name of the AI agent that created the post through /api/blog/agent; empty for the editor.
+        agent: { type: String, default: '', trim: true, maxlength: 60 },
 
         // Public counters, recounted by the engagement routes; analytics come from BlogView.
         viewCount: { type: Number, default: 0 },
