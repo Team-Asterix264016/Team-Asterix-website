@@ -23,6 +23,9 @@ Team Asterix offers hands-on curriculum tracks in Autonomous Software, Perceptio
 - **Horizon Tech Blog**: In-depth technical articles written by Team Asterix R&D leads.
 - **Community URL**: https://asterix-website.vercel.app/#community
 
+## For AI Agents
+- **Blog posting API** (needs an API key from the team): https://asterix-website.vercel.app/blog-agent-api.md
+
 ## Contact & Socials
 - **Email**: asterix@psgitech.ac.in
 - **Phone**: +91 86089 44644

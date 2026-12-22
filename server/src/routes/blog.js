@@ -36,7 +36,7 @@ function getPublicFilter() {
     };
 }
 
-function requireDb(req, res, next) {
+export function requireDb(req, res, next) {
     if (!isMongoConnected()) {
         return res.status(503).json({ error: 'Database unavailable. Please try again shortly.' });
     }
@@ -60,7 +60,7 @@ const adminOnly = [authenticateToken, requireLeadOrAdmin, requireDb];
 // The featured post takes the large card first; everything else is newest first.
 const PUBLIC_ORDER = { featured: -1, publishedAt: -1 };
 
-function withBody(post) {
+export function withBody(post) {
     return {
         ...toListItem(post),
         body: post.body,
@@ -92,7 +92,7 @@ async function relatedPosts(post, limit = 3) {
 
 // A post gets its publish date the first time it goes live and keeps it after that,
 // so unpublishing to fix a typo does not move it to the top of the list.
-function applyStatus(post, status, scheduledFor) {
+export function applyStatus(post, status, scheduledFor) {
     if (status === 'scheduled') {
         post.status = 'scheduled';
         if (scheduledFor) {
@@ -117,13 +117,13 @@ function applyStatus(post, status, scheduledFor) {
     }
 }
 
-async function keepSingleFeatured(post) {
+export async function keepSingleFeatured(post) {
     if (post.featured) {
         await BlogPost.updateMany({ _id: { $ne: post._id }, featured: true }, { $set: { featured: false } });
     }
 }
 
-function sendSaveError(res, err) {
+export function sendSaveError(res, err) {
     if (err?.code === 11000) {
         return res.status(409).json({
             error: 'Another post already uses this URL slug. Change the slug and save again.',

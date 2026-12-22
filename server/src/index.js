@@ -28,6 +28,7 @@ import { attendanceViewLock } from './middleware/attendanceViewLock.js';
 import quizRoutes from './routes/quiz.js';
 import workshopProjectRoutes from './routes/workshopProjects.js';
 import blogRoutes, { autoPublishScheduled } from './routes/blog.js';
+import agentBlogRoutes from './routes/agentBlog.js';
 import blogEngagementRoutes from './routes/blogEngagement.js';
 import communityRoutes from './routes/community.js';
 import { describeRazorpayStatus } from './lib/razorpay.js';
@@ -128,6 +129,7 @@ app.use('/api/workshop', workshopRoutes);
 app.use('/api/workshop/projects', workshopProjectRoutes);
 app.use('/api/workshop/attendance', attendanceRoutes);
 app.use('/api/quiz', quizRoutes);
+app.use('/api/blog/agent', agentBlogRoutes);
 // Engagement first: its /admin/comments and /admin/analytics routes must win over /admin/:id.
 app.use('/api/blog', blogEngagementRoutes);
 app.use('/api/blog', blogRoutes);
