@@ -14,6 +14,7 @@ import HomeBlogStrip from './components/community/HomeBlogStrip';
 import CyberFooter from './components/CyberFooter';
 import SubsystemDetail from './components/SubsystemDetail';
 import FloatingBackground from './components/FloatingBackground';
+import NewYearOverlay from './components/NewYearOverlay';
 import { WebsiteDataProvider } from './context/WebsiteDataContext';
 import ErrorBoundary from './components/ErrorBoundary';
 
@@ -413,6 +414,9 @@ function MainApp() {
         <div className="relative min-h-screen overflow-x-clip bg-white font-sans text-slate-900 selection:bg-sky-500 selection:text-white">
             {/* Photorealistic 3D Floating Baja Buggy Canvas & Swimming Goldfish */}
             <FloatingBackground />
+
+            {/* New Year 2027 opening, landing page only; renders nothing outside 1-7 January */}
+            {currentPage === 'home' && <NewYearOverlay />}
 
             {/* Main Content Layer */}
             <div className="relative z-10">
