@@ -20,11 +20,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 const BajaModelPage = lazy(() => import('./components/BajaModelPage'));
 const AdminDashboard = lazy(() => import('./components/admin/AdminDashboard'));
 const SponsorPage = lazy(() => import('./components/SponsorPage'));
-const ExpoPage = lazy(() => import('./components/ExpoPage'));
 
-/* The Expo page. #expo-register opens it at the form; #intern-recruitment is the
-   retired recruitment page, so old shared links land on the Expo instead. */
-const EXPO_HASHES = ['#expo', '#expo-register', '#intern-recruitment'];
 const WorkshopPage = lazy(() => import('./components/WorkshopPage'));
 const WorkshopAttendanceProjector = lazy(() => import('./components/admin/WorkshopAttendanceProjector'));
 const SessionQrProjector = lazy(() => import('./components/admin/SessionQrProjector'));
@@ -35,12 +31,22 @@ const QuizLeaderboardProjector = lazy(() => import('./components/admin/QuizLeade
 const ParticipantProfilePage = lazy(() => import('./components/ParticipantProfilePage'));
 const CommunityPage = lazy(() => import('./components/community/CommunityPage'));
 
+/* Old shared links to pages that no longer exist. They land on the home page. */
+const RETIRED_HASHES = [
+    '#join',
+    '#recruitment',
+    '#freshers-recruitment',
+    '#freshers',
+    '#intern-recruitment',
+    '#expo',
+    '#expo-register'
+];
+
 function MainApp() {
     const [selectedSubsystem, setSelectedSubsystem] = useState(null);
     const [isModelPage, setIsModelPage] = useState(false);
     const [isAdminOpen, setIsAdminOpen] = useState(() => window.location.hash.startsWith('#admin'));
     const [isSponsorPage, setIsSponsorPage] = useState(() => window.location.hash === '#sponsor');
-    const [isExpoPage, setIsExpoPage] = useState(() => EXPO_HASHES.includes(window.location.hash));
     const [isWorkshopPage, setIsWorkshopPage] = useState(() => window.location.hash === '#workshop');
     const [isProfilePage, setIsProfilePage] = useState(
         () =>
@@ -84,9 +90,9 @@ function MainApp() {
         const handleHashChange = () => {
             const hash = window.location.hash;
             const pathname = window.location.pathname;
-            // Clear retired recruitment, freshers and submission hashes to prevent broken landing
+            // Clear retired recruitment, freshers, expo and submission hashes to prevent broken landing
             if (
-                ['#join', '#recruitment', '#freshers-recruitment', '#freshers'].includes(hash) ||
+                RETIRED_HASHES.includes(hash) ||
                 hash.startsWith('#submit') ||
                 hash.startsWith('#recruitment-submit')
             ) {
@@ -96,7 +102,6 @@ function MainApp() {
             }
             setIsAdminOpen(hash.startsWith('#admin'));
             setIsSponsorPage(hash === '#sponsor');
-            setIsExpoPage(EXPO_HASHES.includes(hash));
             setIsWorkshopPage(false);
             setIsProfilePage(
                 hash === '#workshop-profile' ||
@@ -120,7 +125,7 @@ function MainApp() {
 
         const initialHash = window.location.hash;
         if (
-            ['#join', '#recruitment', '#freshers-recruitment', '#freshers'].includes(initialHash) ||
+            RETIRED_HASHES.includes(initialHash) ||
             initialHash.startsWith('#submit') ||
             initialHash.startsWith('#recruitment-submit')
         ) {
@@ -139,7 +144,6 @@ function MainApp() {
         scrollToTop();
     }, [
         isSponsorPage,
-        isExpoPage,
         isWorkshopPage,
         isProfilePage,
         isCommunityPage,
@@ -208,7 +212,6 @@ function MainApp() {
         setIsModelPage(false);
         setIsAdminOpen(false);
         setIsSponsorPage(false);
-        setIsExpoPage(false);
         setIsWorkshopPage(false);
         setIsProfilePage(false);
         setIsCommunityPage(false);
@@ -231,13 +234,6 @@ function MainApp() {
         closeAll();
         setIsSponsorPage(true);
         window.location.hash = '#sponsor';
-        scrollToTop();
-    };
-
-    const handleOpenExpo = () => {
-        closeAll();
-        setIsExpoPage(true);
-        window.location.hash = '#expo';
         scrollToTop();
     };
 
@@ -280,7 +276,6 @@ function MainApp() {
             pathname.startsWith('/community') ||
             [
                 '#sponsor',
-                ...EXPO_HASHES,
                 '#workshop',
                 '#workshop-profile',
                 '#profile',
@@ -391,15 +386,6 @@ function MainApp() {
             ? 'subsystem'
             : 'home';
 
-    // Expo round: event details, problem statements and team registration
-    if (isExpoPage) {
-        return (
-            <Suspense fallback={pageFallback}>
-                <ExpoPage onBack={handleBackToHome} startAtForm={window.location.hash === '#expo-register'} />
-            </Suspense>
-        );
-    }
-
     // Dedicated Full-Screen Sponsorship & Pitch Deck Portal
     if (isSponsorPage) {
         return (
@@ -425,7 +411,6 @@ function MainApp() {
                     onOpenSponsor={handleOpenSponsor}
                     onOpenCommunity={handleOpenCommunity}
                     onOpenProfile={handleOpenProfile}
-                    onOpenExpo={handleOpenExpo}
                 />
 
                 {isModelPage ? (
