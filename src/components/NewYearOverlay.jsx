@@ -52,7 +52,7 @@ export default function NewYearOverlay() {
         Promise.all([import('../lib/newYearScene'), font])
             .then(([{ play }]) => {
                 if (cancelled) return;
-                run = play(canvasRef.current, 'stunt', close);
+                run = play(canvasRef.current, close);
                 setStarted(true);
             })
             .catch(close);
