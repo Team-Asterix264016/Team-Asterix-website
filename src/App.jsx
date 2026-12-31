@@ -28,7 +28,6 @@ const WorkshopAttendanceCheckin = lazy(() => import('./components/WorkshopAttend
 const WorkshopProjectSubmissionPage = lazy(() => import('./components/WorkshopProjectSubmissionPage'));
 const QuizRunner = lazy(() => import('./components/quiz/QuizRunner'));
 const QuizLeaderboardProjector = lazy(() => import('./components/admin/QuizLeaderboardProjector'));
-const ParticipantProfilePage = lazy(() => import('./components/ParticipantProfilePage'));
 const CommunityPage = lazy(() => import('./components/community/CommunityPage'));
 
 /* Old shared links to pages that no longer exist. They land on the home page. */
@@ -39,7 +38,9 @@ const RETIRED_HASHES = [
     '#freshers',
     '#intern-recruitment',
     '#expo',
-    '#expo-register'
+    '#expo-register',
+    '#workshop-profile',
+    '#profile'
 ];
 
 function MainApp() {
@@ -48,12 +49,6 @@ function MainApp() {
     const [isAdminOpen, setIsAdminOpen] = useState(() => window.location.hash.startsWith('#admin'));
     const [isSponsorPage, setIsSponsorPage] = useState(() => window.location.hash === '#sponsor');
     const [isWorkshopPage, setIsWorkshopPage] = useState(() => window.location.hash === '#workshop');
-    const [isProfilePage, setIsProfilePage] = useState(
-        () =>
-            window.location.hash === '#workshop-profile' ||
-            window.location.hash === '#profile' ||
-            window.location.pathname.startsWith('/workshop/profile')
-    );
     const [isCommunityPage, setIsCommunityPage] = useState(
         () =>
             window.location.hash.startsWith('#community') ||
@@ -90,25 +85,20 @@ function MainApp() {
         const handleHashChange = () => {
             const hash = window.location.hash;
             const pathname = window.location.pathname;
-            // Clear retired recruitment, freshers, expo and submission hashes to prevent broken landing
+            // Clear retired recruitment, freshers, expo, profile and submission links to prevent broken landing
             if (
                 RETIRED_HASHES.includes(hash) ||
+                pathname.startsWith('/workshop/profile') ||
                 hash.startsWith('#submit') ||
                 hash.startsWith('#recruitment-submit')
             ) {
-                window.history.replaceState(null, '', window.location.pathname);
+                window.history.replaceState(null, '', pathname.startsWith('/workshop/profile') ? '/' : pathname);
                 scrollToTop();
                 return;
             }
             setIsAdminOpen(hash.startsWith('#admin'));
             setIsSponsorPage(hash === '#sponsor');
-            setIsWorkshopPage(false);
-            setIsProfilePage(
-                hash === '#workshop-profile' ||
-                    hash === '#profile' ||
-                    hash === '#workshop' ||
-                    pathname.startsWith('/workshop/profile')
-            );
+            setIsWorkshopPage(hash === '#workshop');
             setIsCommunityPage(
                 hash.startsWith('#community') ||
                     pathname.startsWith('/blog') ||
@@ -124,12 +114,14 @@ function MainApp() {
         };
 
         const initialHash = window.location.hash;
+        const initialPath = window.location.pathname;
         if (
             RETIRED_HASHES.includes(initialHash) ||
+            initialPath.startsWith('/workshop/profile') ||
             initialHash.startsWith('#submit') ||
             initialHash.startsWith('#recruitment-submit')
         ) {
-            window.history.replaceState(null, '', window.location.pathname);
+            window.history.replaceState(null, '', initialPath.startsWith('/workshop/profile') ? '/' : initialPath);
         }
 
         window.addEventListener('hashchange', handleHashChange);
@@ -145,7 +137,6 @@ function MainApp() {
     }, [
         isSponsorPage,
         isWorkshopPage,
-        isProfilePage,
         isCommunityPage,
         isWorkshopProjectPage,
         isAttendancePage,
@@ -213,7 +204,6 @@ function MainApp() {
         setIsAdminOpen(false);
         setIsSponsorPage(false);
         setIsWorkshopPage(false);
-        setIsProfilePage(false);
         setIsCommunityPage(false);
         setIsWorkshopProjectPage(false);
     };
@@ -239,15 +229,8 @@ function MainApp() {
 
     const handleOpenWorkshop = () => {
         closeAll();
-        setIsProfilePage(true);
-        window.location.hash = '#workshop-profile';
-        scrollToTop();
-    };
-
-    const handleOpenProfile = () => {
-        closeAll();
-        setIsProfilePage(true);
-        window.location.hash = '#workshop-profile';
+        setIsWorkshopPage(true);
+        window.location.hash = '#workshop';
         scrollToTop();
     };
 
@@ -277,8 +260,6 @@ function MainApp() {
             [
                 '#sponsor',
                 '#workshop',
-                '#workshop-profile',
-                '#profile',
                 '#workshop-project-submit',
                 '#model'
             ].includes(hash)
@@ -302,14 +283,6 @@ function MainApp() {
         return (
             <Suspense fallback={pageFallback}>
                 <AdminDashboard onExit={handleBackToHome} />
-            </Suspense>
-        );
-    }
-
-    if (isProfilePage) {
-        return (
-            <Suspense fallback={pageFallback}>
-                <ParticipantProfilePage onBack={handleBackToHome} onSelectSubsystem={handleSelectSubsystem} />
             </Suspense>
         );
     }
@@ -410,7 +383,6 @@ function MainApp() {
                     onBackToHome={handleBackToHome}
                     onOpenSponsor={handleOpenSponsor}
                     onOpenCommunity={handleOpenCommunity}
-                    onOpenProfile={handleOpenProfile}
                 />
 
                 {isModelPage ? (

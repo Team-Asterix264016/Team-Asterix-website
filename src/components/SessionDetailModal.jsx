@@ -302,62 +302,56 @@ export default function SessionDetailModal({ session, trackName, student, isOpen
                                 </div>
                             </div>
 
-                            {/* 2. Attendance Status */}
-                            <div className="shadow-brutal-2 border-3 border-slate-900 bg-slate-50 p-4">
-                                <div className="flex items-center justify-between">
-                                    <span className="font-mono text-xs font-black tracking-widest text-slate-700 uppercase">
-                                        📊 STUDENT ATTENDANCE STATUS
-                                    </span>
-                                    {student && (
+                            {/* 2. Attendance Status (signed-in participants only) */}
+                            {student && (
+                                <div className="shadow-brutal-2 border-3 border-slate-900 bg-slate-50 p-4">
+                                    <div className="flex items-center justify-between">
+                                        <span className="font-mono text-xs font-black tracking-widest text-slate-700 uppercase">
+                                            📊 STUDENT ATTENDANCE STATUS
+                                        </span>
                                         <span className="font-mono text-xs font-bold text-slate-600">
                                             {student.name} ({student.rollNo})
                                         </span>
-                                    )}
-                                </div>
+                                    </div>
 
-                                <div className="mt-3">
-                                    {!student ? (
-                                        <div className="flex items-center justify-between border-2 border-amber-500 bg-amber-50 p-3 font-mono text-xs font-bold text-amber-900">
-                                            <span>
-                                                🔒 Login with Mobile/Email to view your live attendance.
-                                            </span>
-                                        </div>
-                                    ) : loadingAttendance ? (
-                                        <div className="font-mono text-xs font-bold text-slate-600">
-                                            Checking attendance records...
-                                        </div>
-                                    ) : attendanceViewLock ? (
-                                        <AttendanceViewLockedNotice lock={attendanceViewLock} compact />
-                                    ) : attendanceStatus === 'present' ? (
-                                        <div className="flex items-center gap-3 border-2 border-emerald-600 bg-emerald-50 p-3 text-emerald-900">
-                                            <span className="text-xl">✅</span>
-                                            <div>
-                                                <div className="font-mono text-sm font-black uppercase">
-                                                    Status: PRESENT
-                                                </div>
-                                                <div className="font-mono text-xs font-bold text-emerald-800">
-                                                    Verified attendance record
-                                                    {checkInTime
-                                                        ? ` on ${new Date(checkInTime).toLocaleString('en-IN')}`
-                                                        : ''}
+                                    <div className="mt-3">
+                                        {loadingAttendance ? (
+                                            <div className="font-mono text-xs font-bold text-slate-600">
+                                                Checking attendance records...
+                                            </div>
+                                        ) : attendanceViewLock ? (
+                                            <AttendanceViewLockedNotice lock={attendanceViewLock} compact />
+                                        ) : attendanceStatus === 'present' ? (
+                                            <div className="flex items-center gap-3 border-2 border-emerald-600 bg-emerald-50 p-3 text-emerald-900">
+                                                <span className="text-xl">✅</span>
+                                                <div>
+                                                    <div className="font-mono text-sm font-black uppercase">
+                                                        Status: PRESENT
+                                                    </div>
+                                                    <div className="font-mono text-xs font-bold text-emerald-800">
+                                                        Verified attendance record
+                                                        {checkInTime
+                                                            ? ` on ${new Date(checkInTime).toLocaleString('en-IN')}`
+                                                            : ''}
+                                                    </div>
                                                 </div>
                                             </div>
-                                        </div>
-                                    ) : (
-                                        <div className="flex items-center gap-3 border-2 border-rose-600 bg-rose-50 p-3 text-rose-900">
-                                            <span className="text-xl">❌</span>
-                                            <div>
-                                                <div className="font-mono text-sm font-black uppercase">
-                                                    Status: ABSENT / NOT CHECKED IN
-                                                </div>
-                                                <div className="font-mono text-xs font-bold text-rose-800">
-                                                    No attendance scan recorded yet for this session.
+                                        ) : (
+                                            <div className="flex items-center gap-3 border-2 border-rose-600 bg-rose-50 p-3 text-rose-900">
+                                                <span className="text-xl">❌</span>
+                                                <div>
+                                                    <div className="font-mono text-sm font-black uppercase">
+                                                        Status: ABSENT / NOT CHECKED IN
+                                                    </div>
+                                                    <div className="font-mono text-xs font-bold text-rose-800">
+                                                        No attendance scan recorded yet for this session.
+                                                    </div>
                                                 </div>
                                             </div>
-                                        </div>
-                                    )}
+                                        )}
+                                    </div>
                                 </div>
-                            </div>
+                            )}
                         </div>
 
                         {/* Right Column */}
