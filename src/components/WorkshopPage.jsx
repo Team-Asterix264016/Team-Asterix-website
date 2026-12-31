@@ -4,7 +4,6 @@ import { apiUrl } from '../lib/api';
 import { useWebsiteData } from '../context/WebsiteDataContext';
 import { downloadAllIcsFile } from '../utils/calendarUtils';
 import SessionDetailModal from './SessionDetailModal';
-import WorkshopLoginModal from './WorkshopLoginModal';
 /* Shared with the backend so the page and the server can never disagree on
    what a package includes or costs. The server still looks the price up on
    its own side when it creates the order; this import is for display only. */
@@ -398,14 +397,6 @@ export default function WorkshopPage({ onBack }) {
     const [registerOpen, setRegisterOpen] = useState(false);
     const [lookupOpen, setLookupOpen] = useState(false);
     const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
-    const [loginModalOpen, setLoginModalOpen] = useState(false);
-    const [student, setStudent] = useState(() => {
-        try {
-            return JSON.parse(localStorage.getItem('workshop_student')) || null;
-        } catch {
-            return null;
-        }
-    });
     const [form, setForm] = useState(EMPTY_FORM);
     const [fieldErrors, setFieldErrors] = useState({});
     // form -> review -> paying -> verifying -> success | unconfirmed
@@ -811,55 +802,6 @@ export default function WorkshopPage({ onBack }) {
                         >
                             ← Main<span className="hidden sm:inline"> Website</span>
                         </button>
-                        {/* Student JWT Login Status / Button */}
-                        {student ? (
-                            <div className="shadow-brutal-2 flex items-center gap-2 border-2 border-slate-900 bg-emerald-400 px-3 py-1.5 font-mono text-xs font-black text-slate-950 uppercase">
-                                <span>👤 {student.name}</span>
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        localStorage.removeItem('workshop_jwt');
-                                        localStorage.removeItem('workshop_student');
-                                        setStudent(null);
-                                    }}
-                                    className="press border border-slate-900 bg-white px-2 py-0.5 text-[10px] text-slate-900 uppercase hover:bg-rose-200"
-                                >
-                                    Logout
-                                </button>
-                            </div>
-                        ) : (
-                            <button
-                                type="button"
-                                onClick={() => setLoginModalOpen(true)}
-                                className="press shadow-brutal-3 border-2 border-slate-900 bg-sky-300 px-3 py-2 font-mono text-xs font-black text-slate-950 uppercase hover:bg-sky-400 sm:px-4"
-                            >
-                                🔑 Student Login
-                            </button>
-                        )}
-                        {/* Participant Locker / Profile Button in Header */}
-                        <button
-                            type="button"
-                            onClick={() => {
-                                window.location.hash = '#workshop-profile';
-                            }}
-                            aria-haspopup="dialog"
-                            aria-label="Participant Profile and Notes Locker"
-                            className="press shadow-brutal-3-brand inline-flex cursor-pointer items-center gap-1.5 border-2 border-slate-900 bg-purple-300 px-3 py-2 font-mono text-xs font-black text-slate-950 uppercase hover:bg-purple-400 sm:px-4"
-                        >
-                            <svg
-                                className="h-4 w-4 shrink-0 stroke-[2.5]"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                            >
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"
-                                />
-                            </svg>
-                            <span>Profile & Notes 🔓</span>
-                        </button>
                     </div>
                 </div>
             </header>
@@ -875,9 +817,6 @@ export default function WorkshopPage({ onBack }) {
                             <span className="inline-block border-2 border-slate-900 bg-rose-600 px-3 py-1 font-mono text-xs font-black tracking-widest text-white uppercase">
                                 REGISTRATION OFFICIALLY CLOSED
                             </span>
-                            <span className="inline-block border-2 border-slate-900 bg-emerald-400 px-3 py-1 font-mono text-xs font-black tracking-widest text-slate-950 uppercase">
-                                PARTICIPANT PORTAL LIVE
-                            </span>
                         </div>
 
                         <h1 className="mt-5 max-w-5xl text-3xl leading-[0.95] font-black tracking-tight uppercase sm:text-6xl">
@@ -890,16 +829,6 @@ export default function WorkshopPage({ onBack }) {
 
                         {/* Quick CTA Actions */}
                         <div className="mt-8 flex flex-wrap gap-3">
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    window.location.hash = '#workshop-profile';
-                                }}
-                                className="press shadow-brutal-4-brand flex cursor-pointer items-center gap-2 border-2 border-slate-900 bg-purple-400 px-5 py-3 font-mono text-xs font-black text-slate-950 uppercase hover:bg-purple-300"
-                            >
-                                <span>My Profile & Notes</span>
-                                <span>🔓</span>
-                            </button>
                             <button
                                 type="button"
                                 onClick={() => scrollToEl(detailRef.current)}
@@ -942,12 +871,6 @@ export default function WorkshopPage({ onBack }) {
                             {TRACK_ORDER.map((id) => {
                                 const t = WORKSHOP_TRACKS[id];
                                 const active = id === activeTrack;
-                                const isEnrolled =
-                                    !student ||
-                                    student.package === 'combo' ||
-                                    student.package === id ||
-                                    (Array.isArray(student.tracksEnrolled) &&
-                                        student.tracksEnrolled.includes(id));
 
                                 return (
                                     <button
@@ -974,17 +897,6 @@ export default function WorkshopPage({ onBack }) {
                                                     {active ? '● Active Subsystem' : '○ View Subsystem'}
                                                 </span>
                                             </span>
-                                            {student && (
-                                                <span
-                                                    className={`border border-slate-900 px-2 py-0.5 font-mono text-[9px] font-black uppercase ${
-                                                        isEnrolled
-                                                            ? 'bg-emerald-400 text-slate-950'
-                                                            : 'bg-amber-300 text-slate-950'
-                                                    }`}
-                                                >
-                                                    {isEnrolled ? '✓ Unlocked' : '🔒 Combo Required'}
-                                                </span>
-                                            )}
                                         </div>
                                         <span className="mt-1.5 block text-sm leading-tight font-black uppercase sm:mt-2 sm:text-2xl lg:text-3xl">
                                             {t.name}
@@ -1006,42 +918,11 @@ export default function WorkshopPage({ onBack }) {
                             })}
                         </div>
 
-                        {student && student.package !== 'combo' && student.package !== activeTrack ? (
-                            <div className="shadow-brutal-6 mt-8 border-4 border-slate-900 bg-slate-900 p-8 text-center text-white">
-                                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border-3 border-amber-300 bg-amber-300 text-3xl font-black text-slate-900">
-                                    🔒
-                                </div>
-                                <h3 className="mt-4 text-2xl font-black tracking-tight text-amber-300 uppercase sm:text-3xl">
-                                    {track.name} Notes &amp; Deck Locked
-                                </h3>
-                                <p className="mx-auto mt-2 max-w-xl text-sm font-bold text-slate-300 sm:text-base">
-                                    Your account (<strong>{student.name}</strong>) is enrolled in the{' '}
-                                    <span className="text-amber-300 uppercase">{student.package}</span> track.
-                                    Only candidates who paid for the <strong>Dual-Track Combo</strong> can
-                                    access both Software and Powertrain notes and sessions!
-                                </p>
-                                <div className="mt-6 flex flex-wrap justify-center gap-3">
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            selectTrack(
-                                                student.package === 'software' ? 'software' : 'powertrain'
-                                            )
-                                        }
-                                        className="press shadow-brutal-4 border-2 border-slate-900 bg-amber-300 px-5 py-2.5 font-mono text-xs font-black text-slate-950 uppercase hover:bg-amber-400"
-                                    >
-                                        ← Switch to My Registered Track ({student.package?.toUpperCase()})
-                                    </button>
-                                </div>
-                            </div>
-                        ) : (
-                            <TrackDetail
-                                key={track.id}
-                                track={track}
-                                student={student}
-                                onPreviewSyllabus={(url, name) => setPreviewSyllabus({ url, name })}
-                            />
-                        )}
+                        <TrackDetail
+                            key={track.id}
+                            track={track}
+                            onPreviewSyllabus={(url, name) => setPreviewSyllabus({ url, name })}
+                        />
 
                         {/* Participant Locker Quick Card */}
                         <div className="shadow-brutal-6 mt-8 border-4 border-slate-900 bg-amber-300 p-5 sm:p-6">
@@ -1677,21 +1558,12 @@ export default function WorkshopPage({ onBack }) {
                         />
                     </RegisterDialog>
                 )}
-
-                <WorkshopLoginModal
-                    isOpen={loginModalOpen}
-                    onClose={() => setLoginModalOpen(false)}
-                    onSuccess={(std) => {
-                        setStudent(std);
-                        setLoginModalOpen(false);
-                    }}
-                />
             </main>
         </div>
     );
 }
 
-function TrackDetail({ track, student, onPreviewSyllabus }) {
+function TrackDetail({ track, onPreviewSyllabus }) {
     const [activeFilter, setActiveFilter] = useState('all');
     const [selectedSession, setSelectedSession] = useState(null);
     const isSoftware = track.id === 'software';
@@ -2112,7 +1984,6 @@ function TrackDetail({ track, student, onPreviewSyllabus }) {
             <SessionDetailModal
                 session={selectedSession}
                 trackName={track.name}
-                student={student}
                 isOpen={Boolean(selectedSession)}
                 onClose={() => setSelectedSession(null)}
                 onTakeQuiz={(sess) => {

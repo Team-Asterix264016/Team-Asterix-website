@@ -448,6 +448,8 @@ function MakeupTasksCard({ tasks, cap, onSubmit, busyTaskId }) {
     );
 }
 
+/* Hidden from the site since 31 Dec 2026: nothing links to or renders this.
+   Kept so the participant login can be brought back. */
 export default function ParticipantProfilePage({ onBack, onSelectSubsystem }) {
     const [identifier, setIdentifier] = useState('');
     const [busyTaskId, setBusyTaskId] = useState(null);

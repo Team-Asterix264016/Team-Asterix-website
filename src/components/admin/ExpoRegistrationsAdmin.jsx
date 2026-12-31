@@ -67,9 +67,8 @@ export default function ExpoRegistrationsAdmin() {
                 <div>
                     <h2 className="text-2xl font-black text-slate-900 uppercase">Expo Registrations</h2>
                     <p className="text-sm text-slate-500">
-                        Team captains register from the Expo page. A team that submits again replaces its earlier
-                        details, up to {data?.maxSubmissions ?? 4} submissions in all; after that its entry is locked.
-                        Teams are not told on the site that they can resubmit.
+                        The Expo has been taken off the site, so no new registrations come in. Every entry teams
+                        submitted is kept here.
                     </p>
                 </div>
                 <div className="flex gap-2">

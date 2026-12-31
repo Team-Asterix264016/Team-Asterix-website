@@ -4,8 +4,6 @@ import TextDock, { DockTextItem } from './Dock';
 import { useWebsiteData } from '../context/WebsiteDataContext';
 import Icon from './Icon';
 import { socialUrl, contactEmail } from '../config/officialContact';
-import RecruitmentBanner, { BANNER_OFFSET } from './RecruitmentBanner';
-import RecruitmentBubble from './RecruitmentBubble';
 
 export default function CyberNavbar({
     onSelectSubsystem,
@@ -13,15 +11,8 @@ export default function CyberNavbar({
     currentPage = 'home',
     onBackToHome,
     onOpenSponsor,
-    onOpenCommunity,
-    onOpenProfile,
-    onOpenExpo
+    onOpenCommunity
 }) {
-    /* Every Expo button (banner, dock, menu, bubble) opens the Expo page. */
-    const openExpoForm = () => {
-        if (onOpenExpo) onOpenExpo();
-        else window.location.hash = '#expo';
-    };
     const { siteData } = useWebsiteData();
     const subsystems = siteData.subsystems;
     const { contact } = siteData;
@@ -126,15 +117,8 @@ export default function CyberNavbar({
         }
     };
 
-    const showBanner = currentPage === 'home';
-    const headerTop = showBanner && !isScrolled ? BANNER_OFFSET : 'top-0';
-
     return (
         <>
-            {showBanner && <RecruitmentBanner hidden={isScrolled} onRegister={openExpoForm} />}
-
-            <RecruitmentBubble onOpen={openExpoForm} dockVisible={isScrolled} hidden={mobileOpen} />
-
             {/* =========================================================================
                 DESKTOP NAVIGATION: Option 2 — Morphing Floating Cyber Island (>= md)
                 ========================================================================= */}
@@ -142,7 +126,7 @@ export default function CyberNavbar({
                 className={`fixed z-50 hidden transition-all duration-300 ease-out select-none md:block ${
                     isScrolled
                         ? 'shadow-brutal-3 top-2.5 left-1/2 w-max max-w-[95vw] -translate-x-1/2 rounded-full border-2 border-slate-900 bg-white/90 px-3.5 py-1 backdrop-blur-md'
-                        : `inset-x-0 ${headerTop} w-full rounded-none border-b-4 border-slate-900 bg-white/95 px-4 py-2.5 shadow-none backdrop-blur-md sm:px-8`
+                        : `inset-x-0 top-0 w-full rounded-none border-b-4 border-slate-900 bg-white/95 px-4 py-2.5 shadow-none backdrop-blur-md sm:px-8`
                 }`}
             >
                 <div className="relative flex items-center justify-between gap-2.5 lg:gap-4">
@@ -168,23 +152,6 @@ export default function CyberNavbar({
                                 <div
                                     className={`flex items-center ${isScrolled ? 'gap-1 lg:gap-1.5' : 'gap-1.5 lg:gap-2'}`}
                                 >
-                                    {/* Expo registration: first in the dock and the loudest */}
-                                    <DockTextItem
-                                        mouseX={mouseX}
-                                        onClick={openExpoForm}
-                                        className={`flex cursor-pointer items-center gap-1.5 border-slate-900 bg-rose-500 font-black tracking-wide text-white hover:bg-rose-600 ${
-                                            isScrolled
-                                                ? 'shadow-brutal-2 rounded-md border-2 px-2.5 py-1 text-[11px]'
-                                                : 'shadow-brutal-3 hover:shadow-brutal-4 border-2 px-3.5 py-1.5 text-xs'
-                                        }`}
-                                    >
-                                        <span className="relative flex h-2 w-2" aria-hidden="true">
-                                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-300" />
-                                            <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-300" />
-                                        </span>
-                                        <span>EXPO FORM</span>
-                                    </DockTextItem>
-
                                     {/* The Subsystems Text Item */}
                                     <div className="relative">
                                         <DockTextItem
@@ -347,26 +314,6 @@ export default function CyberNavbar({
                                         )}
                                     </div>
 
-                                    {/* Profile & Attendance Button */}
-                                    <DockTextItem
-                                        mouseX={mouseX}
-                                        onClick={() => {
-                                            if (onOpenProfile) onOpenProfile();
-                                            else window.location.hash = '#workshop-profile';
-                                        }}
-                                        className={`cursor-pointer border-slate-900 ${
-                                            currentPage === 'profile'
-                                                ? 'bg-purple-400 font-black text-slate-900 shadow-[inset_2px_2px_0px_#000]'
-                                                : 'bg-purple-300 font-black text-slate-900 hover:bg-purple-400'
-                                        } ${
-                                            isScrolled
-                                                ? 'hover:shadow-brutal-2 rounded-md border px-2.5 py-1 text-[11px]'
-                                                : 'shadow-brutal-2 hover:shadow-brutal-3 border-2 px-3.5 py-1.5 text-xs'
-                                        }`}
-                                    >
-                                        <span>PROFILE</span>
-                                    </DockTextItem>
-
                                     {/* Community Button */}
                                     <DockTextItem
                                         mouseX={mouseX}
@@ -419,7 +366,7 @@ export default function CyberNavbar({
                 Shown on the first page, smoothly slides away on scroll
                 ========================================================================= */}
             <header
-                className={`fixed inset-x-0 ${headerTop} z-50 flex h-[46px] items-center justify-between border-b-2 border-slate-900 bg-white/95 px-3.5 py-1.5 shadow-[0_2px_4px_rgba(15,23,42,0.08)] backdrop-blur-md transition-all duration-300 ease-out select-none md:hidden ${
+                className={`fixed inset-x-0 top-0 z-50 flex h-[46px] items-center justify-between border-b-2 border-slate-900 bg-white/95 px-3.5 py-1.5 shadow-[0_2px_4px_rgba(15,23,42,0.08)] backdrop-blur-md transition-all duration-300 ease-out select-none md:hidden ${
                     isScrolled
                         ? 'pointer-events-none -translate-y-full opacity-0'
                         : 'translate-y-0 opacity-100'
@@ -475,21 +422,6 @@ export default function CyberNavbar({
                                 ✕ CLOSE
                             </button>
                         </div>
-
-                        {/* Expo registration: first and loudest, as in the desktop dock */}
-                        <button
-                            onClick={() => {
-                                setMobileOpen(false);
-                                openExpoForm();
-                            }}
-                            className="shadow-brutal-3 tap mb-3 flex w-full cursor-pointer items-center justify-center gap-2 border-2 border-slate-900 bg-rose-500 p-2.5 text-center text-xs font-black tracking-wide text-white uppercase hover:bg-rose-600"
-                        >
-                            <span className="relative flex h-2 w-2" aria-hidden="true">
-                                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-300" />
-                                <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-300" />
-                            </span>
-                            <span>Expo Registration</span>
-                        </button>
 
                         {/* Subsystems List */}
                         <div className="mb-3">
@@ -578,16 +510,6 @@ export default function CyberNavbar({
                             <button
                                 onClick={() => {
                                     setMobileOpen(false);
-                                    if (onOpenProfile) onOpenProfile();
-                                    else window.location.hash = '#workshop-profile';
-                                }}
-                                className="shadow-brutal-2 tap flex w-full cursor-pointer items-center justify-center gap-1.5 border-2 border-slate-900 bg-purple-300 p-2.5 text-center text-xs font-black text-slate-900 uppercase hover:bg-purple-400"
-                            >
-                                <span>My Profile & Notes</span>
-                            </button>
-                            <button
-                                onClick={() => {
-                                    setMobileOpen(false);
                                     if (onOpenCommunity) onOpenCommunity();
                                     else window.location.hash = '#community';
                                 }}
@@ -652,14 +574,16 @@ export default function CyberNavbar({
                         </span>
                     </button>
 
-                    {/* Quick CTA Pill: Expo registration. Takes over from the floating
-                        bubble once the dock is in view (Sponsor stays in the drawer). */}
+                    {/* Quick CTA Pill: Sponsor */}
                     <button
-                        onClick={openExpoForm}
-                        className="press shadow-brutal-2 tap flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border-2 border-slate-900 bg-rose-500 px-3 text-xs font-black whitespace-nowrap text-white uppercase hover:bg-rose-600"
+                        onClick={() => {
+                            if (onOpenSponsor) onOpenSponsor();
+                            else window.location.hash = '#sponsor';
+                        }}
+                        className="press shadow-brutal-2 tap flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border-2 border-slate-900 bg-sky-500 px-3 text-xs font-black text-slate-950 uppercase"
                     >
-                        <span>EXPO</span>
-                        <span className="text-[10px]">→</span>
+                        <span>SPONSOR</span>
+                        <span className="text-[10px]">↗</span>
                     </button>
                 </nav>
             </div>

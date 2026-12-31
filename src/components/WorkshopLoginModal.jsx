@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { apiUrl } from '../lib/api';
 
+/* Hidden from the site since 31 Dec 2026: nothing links to or renders this.
+   Kept so the participant login can be brought back. */
 export default function WorkshopLoginModal({ isOpen, onClose, onSuccess }) {
     const [identifier, setIdentifier] = useState('');
     const [password, setPassword] = useState('');
